@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Storylines</title>
+    <!--
+      The app's text font (Assets/Fonts/StorylinesText.ttf.manifest and its faces), fetched while the app itself
+      downloads, so the app finds it ready rather than waiting for it after it starts. Low priority: the app's own
+      files come first.
+    -->
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Assets/Fonts/StorylinesText.ttf.manifest" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-Light.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-LightItalic.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-Regular.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-Italic.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-Medium.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-MediumItalic.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-SemiBold.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-SemiBoldItalic.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-Bold.ttf" as="fetch" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Fonts.OpenSans/Fonts/OpenSans-BoldItalic.ttf" as="fetch" crossorigin fetchpriority="low" />
+
+    <script type="text/javascript" src="./package_5dda17dafd434991a17c719de710625722ff4aeb/require.js"></script>
+    <script type="module" src="./package_5dda17dafd434991a17c719de710625722ff4aeb/uno-bootstrap.js"></script>
+    <link rel="stylesheet" type="text/css" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/normalize.css" />
+<link rel="stylesheet" type="text/css" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/uno-bootstrap.css" />
+<link rel="stylesheet" type="text/css" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/uno.css" />
+<link rel="stylesheet" type="text/css" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Fonts.css" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F3F3F3" />
+
+    <!--
+      The launch splash, drawn by the page itself so it is up at the first paint, before the app has downloaded:
+      the Storylines logo's three pages stack up, the name settles under it, and a line of ink fills as the app
+      downloads, then is written over and over while it starts. The app fades it out once it is ready
+      (BrowserSplash.cs, storylinesSplash.leave). The native apps play the same choreography in XAML
+      (Startup/SplashView.xaml and Presentation/Layout/SplashTimeline.cs keep the times); keep them in step.
+    -->
+    <style>
+        html, body { background: #F3F3F3; }
+        @media (prefers-color-scheme: dark) { html, body { background: #202020; } }
+
+        /* The bootstrapper's own loader makes way for the splash (it goes as soon as the app first draws, which is
+           too early); only its error badge shows, above the splash. */
+        .uno-loader { background: transparent !important; pointer-events: none; }
+        .uno-loader .logo, .uno-loader progress { visibility: hidden; }
+        #sl-loader {
+            position: fixed; inset: 0; z-index: 4999; background: #F3F3F3;
+            transition: opacity 380ms cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        @media (prefers-color-scheme: dark) { #sl-loader { background: #202020; } }
+        #sl-loader.sl-leaving { opacity: 0; pointer-events: none; }
+
+        .sl-splash {
+            position: fixed; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(0, 0, 0, 0.9);
+            font-family: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Open Sans", Roboto, "Helvetica Neue", sans-serif;
+            --sl-track: rgba(0, 0, 0, 0.0578);
+            --sl-accent: #C85E06;
+            pointer-events: none;
+        }
+        @media (prefers-color-scheme: dark) {
+            .sl-splash { color: #FFFFFF; --sl-track: rgba(255, 255, 255, 0.0698); --sl-accent: #F59A45; }
+        }
+        .sl-glow {
+            position: absolute; left: 50%; top: 50%; width: 560px; height: 560px;
+            margin: calc(-280px - 37.5px) 0 0 -280px; border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(245, 154, 69, 0.22), rgba(245, 154, 69, 0.08) 45%, rgba(245, 154, 69, 0) 100%);
+            opacity: 0; animation: sl-fade 900ms cubic-bezier(0.33, 1, 0.68, 1) 100ms forwards;
+        }
+        @media (prefers-color-scheme: dark) {
+            .sl-glow { background: radial-gradient(closest-side, rgba(245, 154, 69, 0.14), rgba(245, 154, 69, 0.05) 45%, rgba(245, 154, 69, 0) 100%); }
+        }
+        .sl-stack {
+            position: relative; display: flex; flex-direction: column; align-items: center;
+            transform: translateY(37.5px); transform-origin: 50% 30%;
+            animation: sl-lift 520ms cubic-bezier(0.65, 0, 0.35, 1) 760ms forwards;
+            transition: transform 380ms cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .sl-logo { width: 128px; height: 128px; display: block; overflow: visible; }
+        .sl-page { opacity: 0; transform: translateY(110px); transform-box: view-box; }
+        .sl-back { animation: sl-rise 520ms cubic-bezier(0.33, 1, 0.68, 1) 0ms forwards; }
+        .sl-middle { animation: sl-rise 520ms cubic-bezier(0.33, 1, 0.68, 1) 110ms forwards; }
+        .sl-front {
+            transform-origin: 300px 325px;
+            animation: sl-land 540ms cubic-bezier(0.34, 1.45, 0.64, 1) 220ms forwards;
+        }
+        .sl-mark {
+            opacity: 0; transform-origin: 300px 325px; transform: scale(0.72);
+            animation: sl-mark 360ms cubic-bezier(0.34, 1.45, 0.64, 1) 400ms forwards;
+        }
+        .sl-name {
+            height: 40px; margin-top: 18px; font-size: 28px; line-height: 40px; font-weight: 600; letter-spacing: 0.56px;
+            opacity: 0; transform: translateY(8px);
+            animation: sl-name 440ms cubic-bezier(0.33, 1, 0.68, 1) 860ms forwards;
+        }
+        .sl-track {
+            position: relative; width: 112px; height: 3px; margin-top: 14px; border-radius: 1.5px; overflow: hidden;
+            background: var(--sl-track); opacity: 0;
+            animation: sl-fade 300ms cubic-bezier(0.33, 1, 0.68, 1) 1000ms forwards;
+        }
+        .sl-ink {
+            position: absolute; inset: 0; border-radius: 1.5px; background: var(--sl-accent);
+            transform-origin: 0 50%; transform: scaleX(0);
+        }
+        /* While the app downloads, the ink fills with it; then it is written over and over until the app is ready. */
+        .sl-downloading .sl-ink { transition: transform 300ms ease-out; }
+        .sl-writing .sl-ink { animation: sl-ink 1600ms linear infinite; animation-delay: var(--sl-ink-delay, 0ms); }
+        .sl-leaving .sl-stack { transform: translateY(0) scale(1.05); animation: none; }
+        .sl-leaving .sl-glow { opacity: 0; transition: opacity 380ms; animation: none; }
+
+        @keyframes sl-fade { to { opacity: 1; } }
+        @keyframes sl-rise { to { opacity: 1; transform: translateY(0); } }
+        @keyframes sl-land {
+            0% { opacity: 0; transform: translateY(110px) scale(0.94); }
+            40% { opacity: 1; }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes sl-mark { 0% { opacity: 0; transform: scale(0.72); } 50% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes sl-lift { to { transform: translateY(0); } }
+        @keyframes sl-name { to { opacity: 1; transform: translateY(0); } }
+        @keyframes sl-ink {
+            0.0% { transform: translateX(0.00%) scaleX(0.0001); }
+            2.5% { transform: translateX(0.00%) scaleX(0.0003); }
+            5.0% { transform: translateX(0.00%) scaleX(0.0021); }
+            7.5% { transform: translateX(0.00%) scaleX(0.0071); }
+            10.0% { transform: translateX(0.00%) scaleX(0.0168); }
+            12.5% { transform: translateX(0.00%) scaleX(0.0328); }
+            15.0% { transform: translateX(0.00%) scaleX(0.0566); }
+            17.5% { transform: translateX(0.00%) scaleX(0.0899); }
+            20.0% { transform: translateX(0.00%) scaleX(0.1343); }
+            22.5% { transform: translateX(0.00%) scaleX(0.1912); }
+            25.0% { transform: translateX(0.00%) scaleX(0.2622); }
+            27.5% { transform: translateX(0.00%) scaleX(0.3490); }
+            30.0% { transform: translateX(0.00%) scaleX(0.4532); }
+            32.5% { transform: translateX(0.00%) scaleX(0.5691); }
+            35.0% { transform: translateX(0.00%) scaleX(0.6696); }
+            37.5% { transform: translateX(0.00%) scaleX(0.7532); }
+            40.0% { transform: translateX(0.01%) scaleX(0.8212); }
+            42.5% { transform: translateX(0.15%) scaleX(0.8740); }
+            45.0% { transform: translateX(0.58%) scaleX(0.9118); }
+            47.5% { transform: translateX(1.44%) scaleX(0.9344); }
+            50.0% { transform: translateX(2.90%) scaleX(0.9420); }
+            52.5% { transform: translateX(5.12%) scaleX(0.9344); }
+            55.0% { transform: translateX(8.25%) scaleX(0.9118); }
+            57.5% { transform: translateX(12.44%) scaleX(0.8740); }
+            60.0% { transform: translateX(17.87%) scaleX(0.8212); }
+            62.5% { transform: translateX(24.68%) scaleX(0.7532); }
+            65.0% { transform: translateX(33.04%) scaleX(0.6696); }
+            67.5% { transform: translateX(43.09%) scaleX(0.5691); }
+            70.0% { transform: translateX(54.68%) scaleX(0.4532); }
+            72.5% { transform: translateX(65.10%) scaleX(0.3490); }
+            75.0% { transform: translateX(73.78%) scaleX(0.2622); }
+            77.5% { transform: translateX(80.88%) scaleX(0.1912); }
+            80.0% { transform: translateX(86.57%) scaleX(0.1343); }
+            82.5% { transform: translateX(91.01%) scaleX(0.0899); }
+            85.0% { transform: translateX(94.34%) scaleX(0.0566); }
+            87.5% { transform: translateX(96.72%) scaleX(0.0328); }
+            90.0% { transform: translateX(98.32%) scaleX(0.0168); }
+            92.5% { transform: translateX(99.29%) scaleX(0.0071); }
+            95.0% { transform: translateX(99.79%) scaleX(0.0021); }
+            97.5% { transform: translateX(99.97%) scaleX(0.0003); }
+            100.0% { transform: translateX(100.00%) scaleX(0.0001); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sl-glow, .sl-stack, .sl-page, .sl-front, .sl-mark, .sl-name, .sl-track { animation: none !important; opacity: 1; transform: none; }
+            .sl-ink, .sl-writing .sl-ink { animation: none !important; transform: none; opacity: 0.6; }
+            .sl-downloading .sl-ink { opacity: 1; }
+            #sl-loader { transition-duration: 150ms; }
+            .sl-leaving .sl-stack { transform: none; }
+        }
+    </style>
+    <script>
+        // Runs before the app downloads: drives the ink from the bootstrapper's progress bar, and lets the app fade
+        // the loader out when it is ready (the bootstrapper would otherwise drop it the moment the app first draws).
+        (function () {
+            var started = performance.now();
+            var left = null;
+
+            function loader() { return document.getElementById("sl-loader"); }
+
+            function leave() {
+                if (left) {
+                    return left;
+                }
+                left = new Promise(function (resolve) {
+                    var element = loader();
+                    if (!element) {
+                        resolve();
+                        return;
+                    }
+                    // Let the logo land first, as the native apps do.
+                    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    var wait = Math.max(0, reduced ? 0 : 760 - (performance.now() - started));
+                    setTimeout(function () {
+                        element.classList.add("sl-leaving");
+                        setTimeout(function () {
+                            element.remove();
+                            resolve();
+                        }, reduced ? 170 : 400);
+                    }, wait);
+                });
+                return left;
+            }
+
+            globalThis.storylinesSplash = { leave: leave };
+
+            function watch() {
+                var element = loader();
+                var splash = element && element.querySelector(".sl-splash");
+                if (!splash) {
+                    return;
+                }
+                var progress = document.querySelector(".uno-loader progress");
+                var ink = splash.querySelector(".sl-ink");
+                var timer = setInterval(function () {
+                    if (!document.body.contains(splash)) {
+                        clearInterval(timer);
+                        return;
+                    }
+                    if (progress && !document.body.contains(progress)) {
+                        progress = null;
+                    }
+                    var max = progress && progress.max;
+                    var value = progress && progress.value;
+                    var downloading = max > 0 && value > 0 && value < max;
+                    if (downloading) {
+                        splash.classList.add("sl-downloading");
+                        ink.style.transform = "scaleX(" + Math.min(1, value / max).toFixed(4) + ")";
+                    } else if (performance.now() - started > 1100 || splash.classList.contains("sl-downloading")) {
+                        // Downloaded (or cached): the ink writes until the app is ready, in step with the clock so the
+                        // stroke never jumps.
+                        clearInterval(timer);
+                        splash.classList.remove("sl-downloading");
+                        ink.style.transform = "";
+                        splash.style.setProperty("--sl-ink-delay", -(Date.now() % 1600) + "ms");
+                        splash.classList.add("sl-writing");
+                    }
+                }, 100);
+
+                // A last resort: if the app has drawn but never asked for the loader to go (it failed to start), it goes
+                // anyway after a while, so whatever the app shows can be seen.
+                var body = document.getElementById("uno-body");
+                if (body && window.MutationObserver) {
+                    new MutationObserver(function (changes, observer) {
+                        observer.disconnect();
+                        setTimeout(leave, 30000);
+                    }).observe(body, { childList: true });
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", watch);
+            } else {
+                watch();
+            }
+        })();
+    </script>
+<!-- uno-preload-links -->
+<link rel="modulepreload" href="./uno-config.js" />
+<link rel="modulepreload" href="./_framework/dotnet.o1o4exxok2.js" />
+<link rel="modulepreload" href="./_framework/dotnet.runtime.l54crp4aof.js" />
+<link rel="modulepreload" href="./_framework/dotnet.native.lcxkpz56j5.js" />
+<link rel="preload" href="./_framework/dotnet.native.iwkir9dbij.wasm" as="fetch" type="application/wasm" crossorigin="anonymous" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Runtime.Wasm.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/setImmediate.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/Uno.Wasm.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesHead.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesStorage.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesLaunch.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesOcr.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesSpeech.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesSpelling.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesDownload.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesPictures.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesPickers.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/StorylinesPaste.js" as="script" />
+<link rel="preload" href="./package_5dda17dafd434991a17c719de710625722ff4aeb/AppManifest.js" as="script" />
+<!-- /uno-preload-links -->
+</head>
+<body>
+    <div id="sl-loader">
+        <div class="sl-splash" role="progressbar" aria-label="Storylines" aria-busy="true">
+            <div class="sl-glow"></div>
+            <div class="sl-stack">
+                <svg class="sl-logo" viewBox="0 0 600 600" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="sl-middle-fill" x1="0" y1="0" x2="0" y2="0.15">
+                            <stop offset="0" stop-color="#934500" />
+                            <stop offset="1" stop-color="#A14B00" />
+                        </linearGradient>
+                        <linearGradient id="sl-front-fill" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#FA8218" />
+                            <stop offset="0.5" stop-color="#D96D0E" />
+                            <stop offset="1" stop-color="#B35501" />
+                        </linearGradient>
+                    </defs>
+                    <g class="sl-page sl-back"><rect x="184" y="9" width="232" height="300" rx="36" fill="#6C3200" /></g>
+                    <g class="sl-page sl-middle"><rect x="119" y="60" width="361" height="531" rx="40" fill="url(#sl-middle-fill)" /></g>
+                    <g class="sl-page sl-front">
+                        <rect x="44" y="130" width="512" height="391" rx="46" fill="url(#sl-front-fill)" />
+                        <image class="sl-mark" x="150" y="175" width="300" height="300" href="data:image/png;base64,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" />
+                    </g>
+                </svg>
+                <div class="sl-name" aria-hidden="true">Storylines</div>
+                <div class="sl-track"><div class="sl-ink"></div></div>
+            </div>
+        </div>
+    </div>
+    <div id="uno-body" class="container-fluid uno-body">
+        <div class="uno-loader"
+             loading-position="bottom"
+             loading-alert="none">
+
+            <img class="logo" src="" alt="" />
+            <progress></progress>
+            <span class="alert"></span>
+
+        </div>
+    </div>
+    <noscript>
+        <p>Storylines needs JavaScript and WebAssembly to run.</p>
+    </noscript>
+</body>
+</html>
