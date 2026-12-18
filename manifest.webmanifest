@@ -1,0 +1,42 @@
+{
+  "name": "Storylines",
+  "short_name": "Storylines",
+  "description": "Plan, write and branch your stories.",
+  "lang": "en",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "background_color": "#F3F3F3",
+  "theme_color": "#F3F3F3",
+  "categories": [
+    "productivity",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "./package_5dda17dafd434991a17c719de710625722ff4aeb/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./package_5dda17dafd434991a17c719de710625722ff4aeb/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./package_5dda17dafd434991a17c719de710625722ff4aeb/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Capture an idea",
+      "short_name": "New idea",
+      "description": "Jot an idea down in the Storylines inbox.",
+      "url": "./?capture"
+    }
+  ]
+}
